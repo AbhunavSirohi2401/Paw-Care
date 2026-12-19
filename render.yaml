@@ -1,0 +1,38 @@
+# Render Blueprint - one free Docker web service serving the React UI and the API from the same URL.
+# Database: Neon free PostgreSQL (see docs/DEPLOYMENT.md). Render's free Postgres expires, so it is not used.
+# Deploy: Render dashboard -> New -> Blueprint -> pick this repo. Render asks for every "sync: false" value.
+# Free-tier limits (sleep after ~15 min idle, monthly hours, RAM/CPU) change over time - check render.com/pricing.
+services:
+  - type: web
+    name: pawcare
+    runtime: docker
+    plan: free
+    region: singapore            # closest Render region to India; create the Neon project in AWS ap-southeast-1 too
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health/readiness
+    autoDeploy: true
+    envVars:
+      # --- required ---
+      - key: DATABASE_URL        # Neon *direct* (non-pooled) connection string: postgresql://...
+        sync: false
+      - key: ADMIN_EMAIL         # your email; becomes the first administrator account
+        sync: false
+      - key: ADMIN_PASSWORD      # 12+ characters; change it after first login
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SEED_MODE           # launch = real users, no fictional data. Use "demo" only for a presentation copy.
+        value: launch
+      # --- recommended ---
+      - key: SUPPORT_EMAIL       # contact shown on Terms / Privacy pages
+        sync: false
+      - key: BREVO_API_KEY       # password-reset and notification emails (free Brevo account)
+        sync: false
+      - key: MAIL_FROM           # a sender address verified in Brevo
+        sync: false
+      # --- tuning for the 512 MB free instance ---
+      - key: DB_POOL_SIZE
+        value: "3"
+      - key: AUTH_RATE_LIMIT_PER_MINUTE
+        value: "30"
