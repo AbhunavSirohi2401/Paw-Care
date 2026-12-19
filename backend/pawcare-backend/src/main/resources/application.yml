@@ -1,0 +1,108 @@
+# All settings can be overridden with environment variables (see docs/DEPLOYMENT.md).
+server:
+  port: ${PORT:8080}
+  compression:
+    enabled: true
+    mime-types: application/json,text/html,text/css,text/javascript,application/javascript,text/plain,image/svg+xml
+    min-response-size: 1024
+  tomcat:
+    threads:
+      max: ${TOMCAT_MAX_THREADS:50}
+  forward-headers-strategy: framework
+  shutdown: graceful
+
+spring:
+  application:
+    name: pawcare-backend
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5433/pawcare}
+    username: ${DATABASE_USERNAME:pawcare}
+    password: ${DATABASE_PASSWORD:pawcare}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+      minimum-idle: 1
+      connection-timeout: 20000
+      idle-timeout: 120000
+      max-lifetime: 600000
+      keepalive-time: 120000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+        jdbc.batch_size: 50
+        order_inserts: true
+  flyway:
+    enabled: true
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+  mail:
+    host: ${SMTP_HOST:}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+  threads:
+    virtual:
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  health:
+    mail:
+      enabled: false
+
+springdoc:
+  api-docs:
+    path: /api/v1/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+pawcare:
+  jwt:
+    # MUST be overridden in production with a random 64+ character value.
+    secret: ${JWT_SECRET:dev-only-secret-change-me-dev-only-secret-change-me-0123456789}
+    access-token-minutes: ${JWT_ACCESS_MINUTES:30}
+    refresh-token-days: ${JWT_REFRESH_DAYS:14}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://localhost:8080}
+  # demo   = fictional users, clinics, pets and alerts for presentations (empty database only)
+  # launch = real-use mode: no fictional people; admin from ADMIN_EMAIL/ADMIN_PASSWORD, starter articles + communities
+  # none   = nothing seeded
+  seed-mode: ${SEED_MODE:demo}
+  support-email: ${SUPPORT_EMAIL:}
+  mail-from: ${MAIL_FROM:no-reply@pawcare.local}
+  frontend-url: ${FRONTEND_URL:${RENDER_EXTERNAL_URL:http://localhost:5173}}
+  timezone: ${APP_TIMEZONE:Asia/Kolkata}
+  # Automatic "In the news - not verified" disease feed (Google News RSS; GDELT optional, it rate-limits shared IPs)
+  news:
+    enabled: ${NEWS_FEED_ENABLED:true}
+    gdelt-enabled: ${NEWS_GDELT_ENABLED:false}
+    interval: ${NEWS_FEED_INTERVAL:PT60M}
+    initial-delay: ${NEWS_FEED_INITIAL_DELAY:PT45S}
+    max-age-days: ${NEWS_MAX_AGE_DAYS:14}
+    notify-max-age-hours: ${NEWS_NOTIFY_MAX_AGE_HOURS:48}
+  rate-limit:
+    auth-per-minute: ${AUTH_RATE_LIMIT_PER_MINUTE:20}
+
+logging:
+  level:
+    root: INFO
+    org.hibernate.SQL: WARN
+    # Constraint violations (e.g. a double-booking attempt) are expected and mapped to HTTP 409.
+    org.hibernate.engine.jdbc.spi.SqlExceptionHelper: OFF
+    org.hibernate.engine.jdbc.batch.internal.BatchingBatch: OFF
