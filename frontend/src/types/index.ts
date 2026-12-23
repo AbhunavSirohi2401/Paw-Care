@@ -107,6 +107,9 @@ export interface CommunityPost {
 export interface PostView { post: CommunityPost; liked: boolean; communityName?: string }
 export interface PostComment { id: Id; authorName: string; content: string; createdAt: string }
 export interface Article { id: Id; title: string; category: string; summary?: string; body: string; authorName?: string; createdAt: string }
+export interface AssistantItem { title: string; subtitle?: string | null; link: string; badge?: string | null }
+export interface AssistantLink { label: string; to: string }
+export interface AssistantReply { reply: string; items: AssistantItem[]; links: AssistantLink[]; suggestions: string[]; note?: string | null }
 export interface AppNotification { id: Id; type: string; title: string; message?: string; link?: string; read: boolean; createdAt: string }
 export interface AuditLog { id: Id; actorEmail?: string; action: string; entityType?: string; entityId?: string; details?: string; ip?: string; createdAt: string }
 export interface DiseaseNews {
