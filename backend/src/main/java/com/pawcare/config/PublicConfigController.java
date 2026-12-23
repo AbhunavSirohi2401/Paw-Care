@@ -12,6 +12,9 @@ import java.util.Map;
 public class PublicConfigController {
     private final AppProperties props;
 
+    @Value("${ASSISTANT_ENABLED:true}")
+    private boolean assistantEnabled;
+    
     @GetMapping("/api/v1/meta/config")
     public Map<String, Object> config() {
         return Map.of("demoMode", props.demoMode(),
