@@ -98,6 +98,7 @@ pawcare:
     notify-max-age-hours: ${NEWS_NOTIFY_MAX_AGE_HOURS:48}
   rate-limit:
     auth-per-minute: ${AUTH_RATE_LIMIT_PER_MINUTE:20}
+    assistant-per-minute: ${ASSISTANT_RATE_LIMIT_PER_MINUTE:20}
 
 logging:
   level:
