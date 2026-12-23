@@ -18,7 +18,8 @@ export const api = {
 
   // meta & stats
   publicStats: () => http.get<Record<string, number>>('/stats/public'),
-  publicConfig: () => http.get<{ demoMode: boolean; supportEmail: string }>('/meta/config'),
+  publicConfig: () => http.get<{ demoMode: boolean; supportEmail: string; assistantEnabled?: boolean }>('/meta/config'),
+  assistantChat: (message: string) => http.post<T.AssistantReply>('/assistant/chat', { message }),
 
   // pets & health
   pets: () => http.get<T.Pet[]>('/pets'),
@@ -146,6 +147,7 @@ export const api = {
 
   // knowledge, notifications
   articles: (category?: string) => http.get<T.Article[]>('/articles' + qs({ category })),
+  article: (id: string) => http.get<T.Article>(`/articles/${id}`),
   createArticle: (b: unknown) => http.post<T.Article>('/articles', b),
   notifications: () => http.get<T.Page<T.AppNotification>>('/notifications?size=50'),
   unreadCount: () => http.get<{ count: number }>('/notifications/unread-count'),
