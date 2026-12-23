@@ -35,4 +35,7 @@ public interface ListingRepository extends JpaRepository<Listing, UUID> {
     @Modifying
     @Query("update Listing l set l.status = 'EXPIRED' where l.status = 'APPROVED' and l.expiresAt < :today")
     int expireOld(@Param("today") LocalDate today);
+
+    @Query("select distinct l.city from Listing l where l.city is not null")
+    List<String> distinctCities();
 }
