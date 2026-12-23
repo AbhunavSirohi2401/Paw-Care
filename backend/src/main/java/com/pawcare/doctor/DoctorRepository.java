@@ -35,4 +35,7 @@ public interface DoctorRepository extends JpaRepository<Doctor, UUID> {
     List<Doctor> findByVerificationStatusOrderByCreatedAtAsc(VerificationStatus status);
 
     long countByVerificationStatus(VerificationStatus status);
+
+    @Query("select distinct d.city from Doctor d where d.city is not null")
+    List<String> distinctCities();
 }
