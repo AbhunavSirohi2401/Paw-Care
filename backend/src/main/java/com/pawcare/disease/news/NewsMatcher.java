@@ -61,6 +61,11 @@ public final class NewsMatcher {
         for (String[] p : places) PLACES.put(p[0], p[1]);
     }
 
+    /** Lower-case place name (state or major city) to canonical state name. */
+    public static Map<String, String> places() {
+        return java.util.Collections.unmodifiableMap(PLACES);
+    }
+
     private static final Map<String, Pattern> PATTERNS = new java.util.concurrent.ConcurrentHashMap<>();
 
     private static Pattern word(String phrase) {
