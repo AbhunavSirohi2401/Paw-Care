@@ -19,5 +19,9 @@ public record AppProperties(Jwt jwt, Cors cors, String seedMode, String supportE
 
     public record Cors(List<String> allowedOrigins) {}
 
-    public record RateLimit(int authPerMinute) {}
+    public record RateLimit(int authPerMinute, Integer assistantPerMinute) {
+        public int assistantLimit() {
+            return assistantPerMinute == null || assistantPerMinute <= 0 ? 20 : assistantPerMinute;
+        }
+    }
 }
