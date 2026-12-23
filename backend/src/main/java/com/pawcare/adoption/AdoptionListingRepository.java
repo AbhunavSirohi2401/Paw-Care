@@ -21,4 +21,7 @@ public interface AdoptionListingRepository extends JpaRepository<AdoptionListing
     List<AdoptionListing> findByOrganizationIdOrderByCreatedAtDesc(UUID organizationId);
 
     long countByStatus(String status);
+
+    @Query("select distinct a.city from AdoptionListing a where a.city is not null")
+    List<String> distinctCities();
 }
