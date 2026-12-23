@@ -32,4 +32,7 @@ public interface OrganizationRepository extends JpaRepository<Organization, UUID
     List<Organization> findByIdIn(Collection<UUID> ids);
 
     long countByTypeAndVerificationStatus(OrgType type, VerificationStatus status);
+
+    @Query("select distinct o.city from Organization o where o.city is not null")
+    List<String> distinctCities();
 }
