@@ -1,6 +1,7 @@
 import { Box, Button, Card, CardActionArea, CardContent, Chip, Dialog, DialogContent, DialogTitle, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { api } from '../../services/api';
 import { useAuth } from '../../store/auth';
 import { toast } from '../../store/toast';
@@ -18,6 +19,19 @@ export default function KnowledgePage() {
   const { user, hasRole } = useAuth();
   const [cat, setCat] = useState('');
   const [open, setOpen] = useState<Article | null>(null);
+  const [params, setParams] = useSearchParams();
+  const articleId = params.get('article');
+  // Deep link from the assistant: /knowledge?article=<id> opens that guide.
+  useEffect(() => {
+    if (!articleId) return;
+    let live = true;
+    api.article(articleId).then((a) => { if (live) setOpen(a); }).catch(() => { if (live) setParams({}, { replace: true }); });
+    return () => { live = false; };
+  }, [articleId, setParams]);
+  const close = () => {
+    setOpen(null);
+    if (articleId) setParams({}, { replace: true });
+  };
   const [write, setWrite] = useState(false);
   const q = useQuery({ queryKey: ['articles', cat], queryFn: () => api.articles(cat || undefined) });
   const canWrite = !!user && (hasRole('DOCTOR') || hasRole('ADMIN'));
@@ -42,7 +56,7 @@ export default function KnowledgePage() {
           ))}
         </Box>
       )}
-      <Dialog open={!!open} onClose={() => setOpen(null)} fullWidth maxWidth="md">
+      <Dialog open={!!open} onClose={close} fullWidth maxWidth="md">
         <DialogTitle>{open?.title}</DialogTitle>
         <DialogContent>
           <Typography variant="caption" color="text.secondary">{open?.authorName} - {fmtDate(open?.createdAt)}</Typography>
