@@ -34,6 +34,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../../services/api';
 import { useAuth } from '../../store/auth';
 import type { Role } from '../../types';
+import AssistantLauncher from '../assistant/AssistantLauncher';
 
 type NavItem = { to: string; label: string; icon: ReactNode; auth?: boolean; roles?: Role[] };
 const SECTIONS: { title: string; items: NavItem[] }[] = [
@@ -175,6 +176,7 @@ export default function AppLayout() {
         <Toolbar />
         <Outlet />
       </Box>
+      <AssistantLauncher />
     </Box>
   );
 }
