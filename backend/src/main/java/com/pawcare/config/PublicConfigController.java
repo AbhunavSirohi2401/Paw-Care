@@ -1,6 +1,7 @@
 package com.pawcare.config;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -14,10 +15,10 @@ public class PublicConfigController {
 
     @Value("${ASSISTANT_ENABLED:true}")
     private boolean assistantEnabled;
-    
+
     @GetMapping("/api/v1/meta/config")
     public Map<String, Object> config() {
-        return Map.of("demoMode", props.demoMode(),
+        return Map.of("demoMode", props.demoMode(), "assistantEnabled", assistantEnabled,
                 "supportEmail", props.supportEmail() == null ? "" : props.supportEmail());
     }
 }
